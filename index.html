@@ -4,444 +4,367 @@
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width,initial-scale=1">
 <meta name="theme-color" content="#080b12">
-<title>SoundQR — OFDM Acoustic Link</title>
+<title>SoundQR — Phone Link</title>
 <script src="https://cdnjs.cloudflare.com/ajax/libs/qrcodejs/1.0.0/qrcode.min.js"></script>
 <style>
-:root{color-scheme:dark;--bg:#080b12;--panel:#111827;--line:#263244;--text:#eef3ff;--muted:#93a1b5;--green:#39d98a;--blue:#69a7ff;--red:#ff6b78}
+:root{color-scheme:dark;--bg:#080b12;--panel:#111a29;--line:#29384c;--text:#edf4ff;--muted:#9aaac0;--green:#42e49a;--blue:#72aaff}
 *{box-sizing:border-box}
-body{margin:0;background:radial-gradient(ellipse at top,#17243b 0,#080b12 55%);color:var(--text);font:15px system-ui,sans-serif;min-height:100vh}
-main{max-width:900px;margin:auto;padding:24px 16px 60px}
-header{display:flex;align-items:center;justify-content:space-between;gap:12px;margin-bottom:22px}
-.logo{font-size:23px;font-weight:850;letter-spacing:-1px}.logo span{color:var(--green)}
-.tag{font-size:11px;color:var(--green);border:1px solid #28694e;padding:5px 9px;border-radius:30px}
-h1{font-size:clamp(27px,6vw,42px);line-height:1.1;margin:8px 0}
-.sub{color:var(--muted);line-height:1.6;margin:10px 0 24px}
-.tabs{display:flex;gap:8px;margin:20px 0}
-button,.tab{border:1px solid var(--line);background:#172235;color:var(--text);padding:12px 16px;border-radius:12px;font-weight:700;cursor:pointer}
-button.primary{background:var(--green);color:#06140d;border:0}
-button.danger{background:#351820;border-color:#70303c;color:#ffb2ba}
-button:disabled{opacity:.4;cursor:not-allowed}
-.tab.active{background:#254536;border-color:#32865e;color:#b5ffda}
-.panel{background:rgba(17,24,39,.92);border:1px solid var(--line);border-radius:18px;padding:19px;margin-bottom:15px}
-h2{font-size:19px;margin:0 0 13px}
+body{margin:0;background:radial-gradient(ellipse at top,#1a2b43,#080b12 60%);color:var(--text);font:15px system-ui,sans-serif;min-height:100vh}
+main{max-width:760px;margin:auto;padding:24px 15px 50px}
+header{display:flex;align-items:center;justify-content:space-between;margin-bottom:25px}
+.logo{font-size:24px;font-weight:900;letter-spacing:-1px}.logo span{color:var(--green)}
+.pill{border:1px solid #286b50;color:var(--green);padding:6px 10px;border-radius:30px;font-size:11px}
+h1{font-size:clamp(30px,7vw,44px);line-height:1.08;margin:8px 0}
+.sub{color:var(--muted);line-height:1.6}
+.panel{background:rgba(17,26,41,.94);border:1px solid var(--line);border-radius:18px;padding:18px;margin:15px 0}
+h2{font-size:18px;margin:0 0 12px}
 label{display:block;color:var(--muted);font-size:13px;margin:12px 0 7px}
-input,textarea,select{width:100%;background:#080e19;color:var(--text);border:1px solid var(--line);padding:13px;border-radius:10px;font:inherit}
-textarea{min-height:90px;resize:vertical}
-.actions{display:flex;gap:9px;flex-wrap:wrap;margin-top:14px}
-.status{color:var(--muted);font-size:13px;line-height:1.6;margin-top:12px;min-height:22px}
-.meter{height:9px;background:#202c3e;border-radius:20px;overflow:hidden;margin-top:10px}
-.meter>div{height:100%;width:0;background:var(--green);transition:width .15s}
-.grid{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:12px}
-.stat{background:#0a1220;border:1px solid var(--line);border-radius:12px;padding:12px}
-.stat small{color:var(--muted);display:block}.stat strong{font-size:20px}
-#qr{background:white;border-radius:12px;padding:14px;display:inline-block;margin-top:14px;min-width:0}
-#qr img,#qr canvas{max-width:100%;height:auto}
-canvas{width:100%;height:90px;background:#080e19;border-radius:10px;margin-top:12px}
-.note{font-size:12px;color:var(--muted);line-height:1.6}
+textarea,input{width:100%;background:#080f1b;border:1px solid var(--line);color:var(--text);border-radius:11px;padding:12px;font:13px ui-monospace,monospace}
+textarea{min-height:120px;resize:vertical}
+input{font:inherit}
+button{border:1px solid var(--line);background:#1c2b40;color:var(--text);padding:12px 15px;border-radius:11px;font-weight:750;cursor:pointer}
+button.primary{background:var(--green);color:#06150e;border:0}
+button:disabled{opacity:.4;cursor:not-allowed}
+.actions{display:flex;gap:9px;flex-wrap:wrap;margin-top:12px}
+.status{padding:12px;background:#091321;border:1px solid var(--line);border-radius:11px;color:var(--muted);font-size:13px;line-height:1.5;margin-top:12px;overflow-wrap:anywhere}
+.status.good{color:var(--green)}
+.status.bad{color:#ff929e}
+.tabs{display:flex;gap:8px;margin:20px 0}
+.tab.active{border-color:var(--green);color:var(--green);background:#17352b}
 .hidden{display:none!important}
-.good{color:var(--green)}.bad{color:var(--red)}
-footer{color:var(--muted);font-size:12px;text-align:center;margin-top:25px}
-@media(max-width:550px){.grid{grid-template-columns:1fr}main{padding:18px 12px 40px}.panel{padding:15px}}
+.note{font-size:12px;color:var(--muted);line-height:1.6}
+#qr{display:flex;justify-content:center;margin:15px auto}
+#qr>div{padding:12px;background:white;border-radius:12px}
+#qr canvas,#qr img{display:block;max-width:100%;height:auto}
+.chat{display:flex;flex-direction:column;gap:8px;max-height:260px;overflow:auto}
+.msg{padding:10px 12px;border-radius:12px;background:#1b2a3e;overflow-wrap:anywhere}
+.msg.mine{background:#174332;align-self:flex-end}
+a{color:#86bdff}
+footer{text-align:center;color:var(--muted);font-size:12px;margin-top:25px}
 </style>
 </head>
 <body>
 <main>
 <header>
  <div class="logo">Sound<span>QR</span></div>
- <div class="tag">OFDM EXPERIMENTAL MODEM</div>
+ <div class="pill">PEER LINK v1.0</div>
 </header>
 
-<h1>Acoustic data.<br><span style="color:var(--green)">Visible instantly.</span></h1>
-<p class="sub">A browser-based multi-carrier acoustic data-transfer experiment. Transmit a repeating OFDM signal and decode it through another device's microphone.</p>
+<h1>Bring phones together.<br><span style="color:var(--green)">Share directly.</span></h1>
+<p class="sub">An experimental browser-to-browser connection using WebRTC DataChannels.</p>
+
+<div class="status" id="connectionStatus">Disconnected · Create or join a connection to begin.</div>
 
 <div class="tabs">
- <button class="tab active" data-tab="tx">Transmit</button>
- <button class="tab" data-tab="rx">Receive</button>
- <button class="tab" data-tab="info">Protocol</button>
+ <button class="tab active" data-tab="create">Create</button>
+ <button class="tab" data-tab="join">Join</button>
+ <button class="tab" data-tab="transfer">Transfer</button>
 </div>
 
-<section id="tx">
+<section id="create">
  <div class="panel">
-  <h2>01 / Broadcast payload</h2>
-  <label for="payload">Website URL or text</label>
-  <textarea id="payload" maxlength="500">https://example.com/menu</textarea>
+  <h2>01 / Create connection</h2>
+  <p class="note">Use this on Phone A. Generate an invitation and send it to Phone B.</p>
+  <button class="primary" id="createOffer">Generate invitation</button>
+  <label>Connection invitation</label>
+  <textarea id="offerOut" placeholder="Your invitation will appear here..." readonly></textarea>
   <div class="actions">
-   <button class="primary" id="startTx">Start continuous broadcast</button>
-   <button class="danger" id="stopTx" disabled>Stop</button>
+   <button id="copyOffer" disabled>Copy invitation</button>
   </div>
-  <div class="status" id="txStatus">Ready to encode.</div>
-  <div class="grid">
-   <div class="stat"><small>Modulation</small><strong>QPSK</strong></div>
-   <div class="stat"><small>Active carriers</small><strong>40</strong></div>
-   <div class="stat"><small>FFT size</small><strong>256</strong></div>
-   <div class="stat"><small>Symbol prefix</small><strong>64 samples</strong></div>
-  </div>
-  <p class="note">The test signal uses audible frequencies. Keep the volume low. This is a development test, not a café-ready or animal-safety-certified transmitter.</p>
- </div>
- <div class="panel">
-  <h2>QR preview</h2>
-  <div id="txQr"></div>
- </div>
-</section>
-
-<section id="rx" class="hidden">
- <div class="panel">
-  <h2>02 / Acoustic receiver</h2>
-  <p class="note">Open this page on the receiving phone. Grant microphone access and place the devices a short distance apart. Use headphones only if they do not interfere with the speaker/microphone test.</p>
+  <label>Paste Phone B's response here</label>
+  <textarea id="answerIn" placeholder="Paste the answer from Phone B..."></textarea>
   <div class="actions">
-   <button class="primary" id="startRx">Start microphone</button>
-   <button class="danger" id="stopRx" disabled>Stop listening</button>
-  </div>
-  <div class="status" id="rxStatus">Waiting for microphone permission.</div>
-  <div class="meter"><div id="level"></div></div>
-  <canvas id="wave" width="900" height="120"></canvas>
-  <div class="grid">
-   <div class="stat"><small>Signal level</small><strong id="signal">0%</strong></div>
-   <div class="stat"><small>Valid packets</small><strong id="packets">0</strong></div>
-   <div class="stat"><small>Sample rate</small><strong id="sampleRate">—</strong></div>
-   <div class="stat"><small>Decoder</small><strong id="decoder">Idle</strong></div>
-  </div>
- </div>
- <div class="panel">
-  <h2>03 / Decoded result</h2>
-  <div id="decoded" class="status">No valid packet received yet.</div>
-  <div id="rxQr"></div>
-  <div class="actions">
-   <button id="openLink" disabled>Open decoded link</button>
+   <button class="primary" id="acceptAnswer">Connect to Phone B</button>
   </div>
  </div>
 </section>
 
-<section id="info" class="hidden">
+<section id="join" class="hidden">
  <div class="panel">
-  <h2>OFDM experimental protocol</h2>
-  <p>SoundQR uses a real inverse/forward FFT pipeline. Multiple QPSK-modulated subcarriers carry bits simultaneously in each OFDM symbol.</p>
-  <div class="grid">
-   <div class="stat"><small>FFT</small><strong>256 points</strong></div>
-   <div class="stat"><small>Cyclic prefix</small><strong>64 samples</strong></div>
-   <div class="stat"><small>Modulation</small><strong>QPSK</strong></div>
-   <div class="stat"><small>Payload integrity</small><strong>CRC-32</strong></div>
+  <h2>02 / Join connection</h2>
+  <p class="note">Use this on Phone B. Paste the invitation received from Phone A.</p>
+  <label>Phone A's invitation</label>
+  <textarea id="offerIn" placeholder="Paste invitation here..."></textarea>
+  <button class="primary" id="createAnswer">Generate response</button>
+  <label>Your response for Phone A</label>
+  <textarea id="answerOut" placeholder="Your response will appear here..." readonly></textarea>
+  <div class="actions">
+   <button id="copyAnswer" disabled>Copy response</button>
   </div>
-  <p class="note">This prototype uses a known training symbol for packet detection and channel estimation. It is not an implementation of UltraComm's nonlinear ultrasonic microphone technique. Its performance will depend on device frequency response, room acoustics, microphone processing and playback volume.</p>
-  <p class="note">The browser microphone API requires a secure context such as HTTPS or localhost and explicit permission. See <a href="https://developer.mozilla.org/en-US/docs/Web/API/MediaDevices/getUserMedia" target="_blank" rel="noopener">getUserMedia documentation</a>.</p>
  </div>
 </section>
 
-<footer>SoundQR OFDM v1.0 · Experimental acoustic communication</footer>
+<section id="transfer" class="hidden">
+ <div class="panel">
+  <h2>03 / Send a link</h2>
+  <p class="note">Once the connection is established, either phone can send a URL or text.</p>
+  <label>Message or menu URL</label>
+  <input id="messageInput" value="https://example.com/menu" placeholder="Enter a link or message">
+  <div class="actions">
+   <button class="primary" id="sendMessage" disabled>Send directly</button>
+  </div>
+  <div class="status" id="transferStatus">Waiting for peer connection.</div>
+ </div>
+ <div class="panel">
+  <h2>Received data</h2>
+  <div class="chat" id="messages">
+   <div class="note">Messages will appear here.</div>
+  </div>
+  <div id="qr"></div>
+  <div class="actions">
+   <button id="openReceived" disabled>Open received link</button>
+  </div>
+ </div>
+</section>
+
+<div class="panel">
+ <h2>How this prototype connects</h2>
+ <p class="note">WebRTC negotiates a peer connection using an offer and answer. Once connected, its data channel transfers messages directly between browsers. A STUN service helps discover possible network paths. Some networks require a TURN relay, which this prototype does not provide.</p>
+ <p class="note">The exchanged invitation is connection metadata, not the actual message. Do not share it publicly. Only connect to a device you trust.</p>
+</div>
+
+<footer>SoundQR · Experimental peer-to-peer browser transfer</footer>
 </main>
 
 <script>
 "use strict";
 
-/* -------------------- UI -------------------- */
 const $=id=>document.getElementById(id);
-document.querySelectorAll("[data-tab]").forEach(b=>b.onclick=()=>{
- document.querySelectorAll(".tab").forEach(x=>x.classList.remove("active"));
- b.classList.add("active");
- ["tx","rx","info"].forEach(x=>$(x).classList.toggle("hidden",x!==b.dataset.tab));
-});
-function status(id,msg){$(id).textContent=msg}
-function qr(target,value){
- target.innerHTML="";
- if(!window.QRCode){target.textContent="QR library unavailable. Check your internet connection.";return}
- new QRCode(target,{text:value,width:220,height:220,colorDark:"#000",colorLight:"#fff",correctLevel:QRCode.CorrectLevel.M});
-}
+let pc=null;
+let channel=null;
+let receivedLink="";
+let role="";
 
-/* -------------------- OFDM constants -------------------- */
-const N=256,CP=64,FS=48000;
-const CARRIERS=Array.from({length:40},(_,i)=>i+8);
-const SYMBOL=N+CP;
-const MAGIC=[0x53,0x51,0x52,0x31];
-let txContext=null,txTimer=null,rxContext=null,rxStream=null,rxProcessor=null;
-let txRunning=false,rxRunning=false,rxBuffer=new Float32Array(0);
-let validPackets=0,lastDecoded="",lastLink="";
+const rtcConfig={
+ iceServers:[
+  {urls:"stun:stun.l.google.com:19302"}
+ ]
+};
 
-/* Radix-2 complex FFT. Inverse transform divides by N. */
-function fft(re,im,inverse=false){
- const n=re.length;
- for(let i=1,j=0;i<n;i++){
-  let bit=n>>1;
-  for(;j&bit;bit>>=1)j^=bit;
-  j^=bit;
-  if(i<j){[re[i],re[j]]=[re[j],re[i]];[im[i],im[j]]=[im[j],im[i]]}
- }
- for(let len=2;len<=n;len<<=1){
-  const angle=(inverse?2:-2)*Math.PI/len;
-  const wr0=Math.cos(angle),wi0=Math.sin(angle);
-  for(let i=0;i<n;i+=len){
-   let wr=1,wi=0;
-   for(let j=0;j<len/2;j++){
-    const u=i+j,v=i+j+len/2;
-    const vr=re[v]*wr-im[v]*wi,vi=re[v]*wi+im[v]*wr;
-    re[v]=re[u]-vr;im[v]=im[u]-vi;
-    re[u]+=vr;im[u]+=vi;
-    const t=wr*wr0-wi*wi0;wi=wr*wi0+wi*wr0;wr=t;
-   }
-  }
- }
- if(inverse)for(let i=0;i<n;i++){re[i]/=n;im[i]/=n}
+function setStatus(message,good=false){
+ $("connectionStatus").textContent=message;
+ $("connectionStatus").className="status"+(good?" good":"");
 }
-function makeSymbol(values){
- const re=new Float64Array(N),im=new Float64Array(N);
- CARRIERS.forEach((k,i)=>{
-  const v=values[i]||[1,0];
-  re[k]=v[0];im[k]=v[1];
-  re[N-k]=v[0];im[N-k]=-v[1];
+function setTransferStatus(message){
+ $("transferStatus").textContent=message;
+}
+function showTab(name){
+ document.querySelectorAll(".tab").forEach(b=>{
+  b.classList.toggle("active",b.dataset.tab===name);
  });
- fft(re,im,true);
- const out=new Float32Array(SYMBOL);
- for(let i=0;i<CP;i++)out[i]=re[N-CP+i];
- for(let i=0;i<N;i++)out[CP+i]=re[i];
- return out;
+ ["create","join","transfer"].forEach(id=>{
+  $(id).classList.toggle("hidden",id!==name);
+ });
 }
-function trainingSymbol(){return makeSymbol(CARRIERS.map(()=>[1,0]))}
-function bitsToSymbols(bytes){
- const out=[];
- for(const b of bytes)for(let shift=6;shift>=0;shift-=2){
-  const v=(b>>shift)&3;
-  out.push(v===0?[1,1]:v===1?[-1,1]:v===2?[-1,-1]:[1,-1]);
+document.querySelectorAll("[data-tab]").forEach(b=>{
+ b.onclick=()=>showTab(b.dataset.tab);
+});
+
+function newPeer(){
+ if(pc){
+  try{pc.close()}catch(e){}
  }
- return out;
-}
-function symbolsToBytes(symbols){
- const bits=[];
- for(const s of symbols){
-  const a=s[0]>=0,b=s[1]>=0;
-  const v=a?(b?0:3):(b?1:2);
-  bits.push((v>>1)&1,v&1);
- }
- const bytes=[];
- for(let i=0;i+7<bits.length;i+=8){
-  let v=0;for(let j=0;j<8;j++)v=(v<<1)|bits[i+j];
-  bytes.push(v);
- }
- return new Uint8Array(bytes);
-}
-function crc32(data){
- let c=0xffffffff;
- for(const b of data){c^=b;for(let j=0;j<8;j++)c=(c>>>1)^((c&1)?0xedb88320:0)}
- return (c^0xffffffff)>>>0;
-}
-function packetFor(text){
- const body=new TextEncoder().encode(text);
- if(body.length>500)throw Error("Payload is too long.");
- const data=new Uint8Array(2+body.length+4);
- data[0]=(body.length>>8)&255;data[1]=body.length&255;
- data.set(body,2);
- const crc=crc32(data.slice(0,2+body.length));
- const p=2+body.length;
- data[p]=(crc>>>24)&255;data[p+1]=(crc>>>16)&255;
- data[p+2]=(crc>>>8)&255;data[p+3]=crc&255;
- return data;
-}
-function makeFrame(text){
- const bytes=packetFor(text);
- const dataSymbols=bitsToSymbols(bytes);
- const chunks=[];
- chunks.push(trainingSymbol());
- for(let i=0;i<dataSymbols.length;i+=CARRIERS.length){
-  const group=dataSymbols.slice(i,i+CARRIERS.length);
-  while(group.length<CARRIERS.length)group.push([1,1]);
-  chunks.push(makeSymbol(group));
- }
- const total=chunks.reduce((n,a)=>n+a.length,0);
- const frame=new Float32Array(total);
- let pos=0;
- chunks.forEach(c=>{frame.set(c,pos);pos+=c.length});
- // A short silence separates repeated packets.
- return frame;
+ pc=new RTCPeerConnection(rtcConfig);
+ pc.onconnectionstatechange=()=>{
+  const state=pc.connectionState;
+  if(state==="connected"){
+   setStatus("Connected · Peer-to-peer channel established.",true);
+   $("sendMessage").disabled=false;
+   setTransferStatus("Data channel ready.");
+   showTab("transfer");
+  }else if(state==="failed"){
+   setStatus("Connection failed. Your network may require a TURN relay.");
+  }else if(state==="disconnected"){
+   setStatus("Peer disconnected.");
+  }else{
+   setStatus("Connection state: "+state);
+  }
+ };
+ pc.oniceconnectionstatechange=()=>{
+  if(pc.iceConnectionState==="failed"){
+   setStatus("ICE failed. Try the same Wi-Fi network or a TURN-enabled server.");
+  }
+ };
+ return pc;
 }
 
-/* -------------------- Transmitter -------------------- */
-function playFrame(frame){
- const buffer=txContext.createBuffer(1,frame.length,FS);
- buffer.copyToChannel(frame,0);
- const source=txContext.createBufferSource();
- const gain=txContext.createGain();
- gain.gain.value=.12;
- source.buffer=buffer;source.connect(gain);gain.connect(txContext.destination);
- source.start();
- return new Promise(resolve=>source.onended=resolve);
-}
-async function startTx(){
- if(txRunning)return;
- const text=$("payload").value.trim();
- if(!text){status("txStatus","Enter a URL or text first.");return}
- try{
-  if(!txContext)txContext=new(window.AudioContext||window.webkitAudioContext)({sampleRate:FS});
-  await txContext.resume();
-  const frame=makeFrame(text);
-  txRunning=true;
-  $("startTx").disabled=true;$("stopTx").disabled=false;
-  status("txStatus","Broadcasting repeating OFDM packets. Keep this page open.");
-  while(txRunning){
-   await playFrame(frame);
-   if(!txRunning)break;
-   await new Promise(r=>txTimer=setTimeout(r,180));
+function attachChannel(dc){
+ channel=dc;
+ channel.onopen=()=>{
+  $("sendMessage").disabled=false;
+  setStatus("Connected · Secure data channel open.",true);
+  setTransferStatus("Ready to exchange data.");
+  showTab("transfer");
+ };
+ channel.onclose=()=>{
+  $("sendMessage").disabled=true;
+  setTransferStatus("Data channel closed.");
+ };
+ channel.onerror=()=>{
+  setTransferStatus("Data channel error.");
+ };
+ channel.onmessage=e=>{
+  let value=String(e.data);
+  addMessage(value,false);
+  if(isHttpUrl(value)){
+   receivedLink=value;
+   $("openReceived").disabled=false;
+   makeQR(value);
   }
- }catch(e){status("txStatus","Transmitter error: "+e.message);stopTx()}
+ };
 }
-function stopTx(){
- txRunning=false;clearTimeout(txTimer);
- $("startTx").disabled=false;$("stopTx").disabled=true;
- status("txStatus","Broadcast stopped.");
+function addMessage(value,mine){
+ const item=document.createElement("div");
+ item.className="msg"+(mine?" mine":"");
+ item.textContent=value;
+ $("messages").appendChild(item);
+ $("messages").scrollTop=$("messages").scrollHeight;
 }
-$("startTx").onclick=startTx;$("stopTx").onclick=stopTx;
-$("payload").addEventListener("input",()=>qr($("txQr"),$("payload").value.trim()||" "));
-qr($("txQr"),$("payload").value);
-
-/* -------------------- Receiver DSP -------------------- */
-const TRAIN=trainingSymbol();
-function dotCorrelation(samples,start){
- let dot=0,a=0,b=0;
- for(let i=0;i<SYMBOL;i++){
-  const x=samples[start+i],y=TRAIN[i];
-  dot+=x*y;a+=x*x;b+=y*y;
- }
- return dot/Math.sqrt((a*b)+1e-12);
-}
-function decodeSymbol(samples,start,channel){
- const re=new Float64Array(N),im=new Float64Array(N);
- for(let i=0;i<N;i++)re[i]=samples[start+CP+i];
- fft(re,im,false);
- const result=[];
- for(const k of CARRIERS){
-  const hr=channel.re[k],hi=channel.im[k],den=hr*hr+hi*hi+1e-10;
-  const yr=(re[k]*hr+im[k]*hi)/den;
-  const yi=(im[k]*hr-re[k]*hi)/den;
-  result.push([yr,yi]);
- }
- return result;
-}
-function channelFrom(samples,start){
- const re=new Float64Array(N),im=new Float64Array(N);
- for(let i=0;i<N;i++)re[i]=samples[start+CP+i];
- fft(re,im,false);
- return {re,im};
-}
-function tryDecode(samples,start){
- if(start+SYMBOL*2>samples.length)return null;
- const corr=Math.abs(dotCorrelation(samples,start));
- if(corr<.43)return null;
- const channel=channelFrom(samples,start);
- const all=[];
- let pos=start+SYMBOL;
- // Decode one OFDM symbol at a time until the declared payload length is known.
- for(let s=0;s<30;s++){
-  if(pos+SYMBOL>samples.length)return null;
-  all.push(...decodeSymbol(samples,pos,channel));
-  pos+=SYMBOL;
-  const bytes=symbolsToBytes(all);
-  if(bytes.length>=2){
-   const len=(bytes[0]<<8)|bytes[1];
-   if(len>500)return null;
-   const required=2+len+4;
-   if(bytes.length>=required){
-    const packet=bytes.slice(0,required);
-    const body=packet.slice(0,2+len);
-    const received=((packet[2+len]<<24)|(packet[3+len]<<16)|(packet[4+len]<<8)|packet[5+len])>>>0;
-    if(crc32(body)!==received)return null;
-    return new TextDecoder().decode(packet.slice(2,2+len));
-   }
-  }
- }
- return null;
-}
-function addAudio(samples){
- const joined=new Float32Array(rxBuffer.length+samples.length);
- joined.set(rxBuffer);joined.set(samples,rxBuffer.length);
- rxBuffer=joined;
- if(rxBuffer.length>FS*8)rxBuffer=rxBuffer.slice(rxBuffer.length-FS*8);
- let peak=0;for(let i=0;i<samples.length;i++)peak=Math.max(peak,Math.abs(samples[i]));
- const pct=Math.min(100,Math.round(peak*220));
- $("level").style.width=pct+"%";$("signal").textContent=pct+"%";
- drawWave(samples);
- // Scan candidate starts. A 16-sample step is a coarse acquisition pass.
- const maxStart=rxBuffer.length-SYMBOL*2;
- for(let p=0;p<=maxStart;p+=16){
-  if(Math.abs(dotCorrelation(rxBuffer,p))>.43){
-   const decoded=tryDecode(rxBuffer,p);
-   if(decoded!==null){
-    validPackets++;$("packets").textContent=validPackets;
-    showDecoded(decoded);
-    // Discard the consumed region to avoid repeatedly decoding the same frame.
-    rxBuffer=rxBuffer.slice(Math.min(rxBuffer.length,p+SYMBOL*2));
-    break;
-   }
-  }
- }
-}
-function drawWave(data){
- const c=$("wave"),ctx=c.getContext("2d"),w=c.width,h=c.height;
- ctx.clearRect(0,0,w,h);ctx.strokeStyle="#39d98a";ctx.lineWidth=2;ctx.beginPath();
- const step=Math.max(1,Math.floor(data.length/w));
- for(let x=0;x<w;x++){
-  const y=(data[x*step]||0)*h*.42+h/2;
-  if(x===0)ctx.moveTo(x,y);else ctx.lineTo(x,y);
- }
- ctx.stroke();
-}
-function showDecoded(value){
- lastDecoded=value;lastLink="";
- $("decoded").textContent=value;
- $("decoded").className="status good";
- qr($("rxQr"),value);
- $("openLink").disabled=true;
+function isHttpUrl(value){
  try{
   const u=new URL(value);
-  if(u.protocol==="https:"||u.protocol==="http:"){
-   lastLink=u.href;$("openLink").disabled=false;
-  }
- }catch(_){}
- status("rxStatus","Valid packet decoded and CRC verified.");
- $("decoder").textContent="Locked";
+  return u.protocol==="https:"||u.protocol==="http:";
+ }catch(e){return false}
 }
-$("openLink").onclick=()=>{if(lastLink)window.open(lastLink,"_blank","noopener")};
-
-/* -------------------- Microphone -------------------- */
-async function startRx(){
- if(rxRunning)return;
+function makeQR(value){
+ $("qr").innerHTML="";
+ if(!window.QRCode)return;
+ new QRCode($("qr"),{
+  text:value,width:210,height:210,
+  correctLevel:QRCode.CorrectLevel.M
+ });
+}
+function waitForIce(pc){
+ return new Promise((resolve,reject)=>{
+  if(pc.iceGatheringState==="complete"){resolve();return}
+  const timeout=setTimeout(()=>reject(new Error("ICE gathering timed out. Try again.")),25000);
+  function check(){
+   if(pc.iceGatheringState==="complete"){
+    clearTimeout(timeout);
+    pc.removeEventListener("icegatheringstatechange",check);
+    resolve();
+   }
+  }
+  pc.addEventListener("icegatheringstatechange",check);
+ });
+}
+function encodeDescription(desc){
+ return JSON.stringify({
+  type:desc.type,
+  sdp:desc.sdp
+ });
+}
+function parseDescription(raw){
+ const value=JSON.parse(raw);
+ if(!value||!["offer","answer"].includes(value.type)||typeof value.sdp!=="string"){
+  throw new Error("Invalid connection invitation.");
+ }
+ return value;
+}
+async function copyText(value){
  try{
-  if(!navigator.mediaDevices?.getUserMedia)throw Error("Microphone access requires HTTPS or localhost.");
-  rxStream=await navigator.mediaDevices.getUserMedia({
-   audio:{echoCancellation:false,noiseSuppression:false,autoGainControl:false,channelCount:1}
-  });
-  rxContext=new(window.AudioContext||window.webkitAudioContext)({sampleRate:FS});
-  await rxContext.resume();
-  $("sampleRate").textContent=rxContext.sampleRate+" Hz";
-  const source=rxContext.createMediaStreamSource(rxStream);
-  // ScriptProcessor is used here for a single-file prototype. AudioWorklet is
-  // preferable for a production receiver.
-  rxProcessor=rxContext.createScriptProcessor(4096,1,1);
-  const mute=rxContext.createGain();mute.gain.value=0;
-  rxProcessor.onaudioprocess=e=>{
-   if(!rxRunning)return;
-   const input=e.inputBuffer.getChannelData(0);
-   addAudio(new Float32Array(input));
-  };
-  source.connect(rxProcessor);rxProcessor.connect(mute);mute.connect(rxContext.destination);
-  rxRunning=true;
-  $("startRx").disabled=true;$("stopRx").disabled=false;
-  $("decoder").textContent="Scanning";
-  status("rxStatus","Listening for repeating OFDM frames…");
+  await navigator.clipboard.writeText(value);
+  return true;
  }catch(e){
-  status("rxStatus","Microphone error: "+e.message);
-  stopRx();
+  return false;
  }
 }
-function stopRx(){
- rxRunning=false;
- try{rxProcessor?.disconnect()}catch(_){}
- try{rxStream?.getTracks().forEach(t=>t.stop())}catch(_){}
- try{rxContext?.close()}catch(_){}
- rxProcessor=null;rxStream=null;rxContext=null;
- $("startRx").disabled=false;$("stopRx").disabled=true;
- $("decoder").textContent="Idle";
- status("rxStatus","Listening stopped.");
-}
-$("startRx").onclick=startRx;$("stopRx").onclick=stopRx;
 
-window.addEventListener("beforeunload",()=>{stopTx();stopRx()});
+/* Phone A: create offer */
+$("createOffer").onclick=async()=>{
+ try{
+  $("createOffer").disabled=true;
+  role="offerer";
+  setStatus("Creating peer invitation...");
+  const p=newPeer();
+  const dc=p.createDataChannel("soundqr-link",{ordered:true});
+  attachChannel(dc);
+  const offer=await p.createOffer();
+  await p.setLocalDescription(offer);
+  setStatus("Gathering network connection information...");
+  await waitForIce(p);
+  $("offerOut").value=encodeDescription(p.localDescription);
+  $("copyOffer").disabled=false;
+  setStatus("Invitation ready. Send it to Phone B.",true);
+ }catch(e){
+  setStatus("Could not create invitation: "+e.message);
+ }finally{
+  $("createOffer").disabled=false;
+ }
+};
+
+/* Phone B: receive offer and create answer */
+$("createAnswer").onclick=async()=>{
+ try{
+  $("createAnswer").disabled=true;
+  role="answerer";
+  const offer=parseDescription($("offerIn").value.trim());
+  const p=newPeer();
+  p.ondatachannel=e=>attachChannel(e.channel);
+  await p.setRemoteDescription(offer);
+  const answer=await p.createAnswer();
+  await p.setLocalDescription(answer);
+  setStatus("Preparing response...");
+  await waitForIce(p);
+  $("answerOut").value=encodeDescription(p.localDescription);
+  $("copyAnswer").disabled=false;
+  setStatus("Response ready. Send it back to Phone A.",true);
+ }catch(e){
+  setStatus("Could not join: "+e.message);
+ }finally{
+  $("createAnswer").disabled=false;
+ }
+};
+
+/* Phone A: accept answer */
+$("acceptAnswer").onclick=async()=>{
+ try{
+  if(!pc)throw new Error("Create an invitation first.");
+  const answer=parseDescription($("answerIn").value.trim());
+  if(answer.type!=="answer")throw new Error("This is not an answer.");
+  await pc.setRemoteDescription(answer);
+  setStatus("Answer accepted. Establishing connection...");
+ }catch(e){
+  setStatus("Could not connect: "+e.message);
+ }
+};
+
+/* Copy invitation and response */
+$("copyOffer").onclick=async()=>{
+ const ok=await copyText($("offerOut").value);
+ setStatus(ok?"Invitation copied.":"Clipboard unavailable. Select and copy the text.");
+};
+$("copyAnswer").onclick=async()=>{
+ const ok=await copyText($("answerOut").value);
+ setStatus(ok?"Response copied.":"Clipboard unavailable. Select and copy the text.");
+};
+
+/* Send arbitrary text */
+$("sendMessage").onclick=()=>{
+ if(!channel||channel.readyState!=="open"){
+  setTransferStatus("No active connection.");
+  return;
+ }
+ const value=$("messageInput").value.trim();
+ if(!value)return;
+ try{
+  channel.send(value);
+  addMessage(value,true);
+  $("messageInput").value="";
+  setTransferStatus("Message sent.");
+ }catch(e){
+  setTransferStatus("Send failed: "+e.message);
+ }
+};
+$("openReceived").onclick=()=>{
+ if(isHttpUrl(receivedLink)){
+  window.open(receivedLink,"_blank","noopener,noreferrer");
+ }
+};
+
+window.addEventListener("beforeunload",()=>{
+ try{pc?.close()}catch(e){}
+});
 </script>
 </body>
 </html>
