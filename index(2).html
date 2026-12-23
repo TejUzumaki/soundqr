@@ -1,0 +1,351 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<meta name="theme-color" content="#080d18">
+<meta name="description" content="SoundQR turns QR payloads into acoustic data packets and reconstructs them from microphone recordings.">
+<title>SoundQR — Acoustic QR Studio</title>
+<style>
+:root{color-scheme:dark;--bg:#080d18;--surface:#101827;--surface2:#151f31;--line:#263650;--text:#edf3ff;--muted:#98a9c2;--blue:#91baff;--cyan:#75d7e8;--green:#5be0b1;--red:#ff9c9c;--gold:#f6d28b}
+*{box-sizing:border-box}
+body{margin:0;background:radial-gradient(ellipse at 12% -8%,#1c3151 0,transparent 38%),radial-gradient(ellipse at 100% 20%,#18213b 0,transparent 30%),var(--bg);color:var(--text);font:15px/1.5 Inter,ui-sans-serif,system-ui,-apple-system,"Segoe UI",Roboto,Arial,sans-serif}
+button,input,textarea,select{font:inherit}
+button{cursor:pointer}
+.shell{max-width:1120px;margin:auto;padding:26px 20px 56px}
+.topbar{display:flex;align-items:center;justify-content:space-between;gap:16px;margin-bottom:34px}
+.brand{display:flex;align-items:center;gap:11px;font-weight:800;letter-spacing:-.03em;font-size:19px}
+.logo{width:38px;height:38px;border-radius:12px;display:grid;place-items:center;background:linear-gradient(135deg,#a7c8ff,#6d9eff);color:#091321;box-shadow:0 8px 30px #6598ff33}
+.logo svg{width:23px;height:23px}
+.version{font-size:11px;color:#b8c8e0;border:1px solid #33445f;padding:5px 9px;border-radius:99px;letter-spacing:.08em;text-transform:uppercase}
+.hero{max-width:780px;margin:0 auto 26px;text-align:center}
+.kicker{font-size:11px;letter-spacing:.2em;text-transform:uppercase;color:var(--cyan);font-weight:800}
+h1{font-size:clamp(38px,7vw,66px);letter-spacing:-.065em;line-height:1.02;margin:12px 0}
+.hero p{color:var(--muted);font-size:16px;max-width:660px;margin:0 auto}
+.notice{display:flex;gap:11px;align-items:flex-start;padding:13px 15px;background:#2a2113;border:1px solid #65512b;border-radius:14px;color:#f4d99f;margin:25px 0 20px;font-size:13px}
+.notice svg{flex:none;width:19px;height:19px;margin-top:1px}
+.tabs{display:flex;gap:7px;padding:5px;background:#0d1524;border:1px solid var(--line);border-radius:14px;width:max-content;max-width:100%;margin:0 auto 20px}
+.tab{border:0;background:transparent;color:var(--muted);padding:9px 15px;border-radius:10px;font-weight:700;font-size:13px}
+.tab.active{background:#243752;color:#eaf2ff;box-shadow:inset 0 0 0 1px #3a5275}
+.workspace{display:grid;grid-template-columns:1fr 1fr;gap:16px;align-items:stretch}
+.card{background:linear-gradient(160deg,#141f32,#0e1726);border:1px solid var(--line);border-radius:19px;padding:19px;min-width:0;box-shadow:0 15px 45px #0002}
+.card-head{display:flex;align-items:center;justify-content:space-between;gap:10px;margin-bottom:15px}
+.card-head h2{font-size:17px;letter-spacing:-.02em;margin:0}
+.step{color:#91a8c9;font-size:11px;font-weight:800;letter-spacing:.12em}
+.field-label{display:block;color:#b3c1d6;font-size:12px;font-weight:650;margin:13px 0 7px}
+textarea,select{width:100%;background:#091221;border:1px solid #30425e;color:var(--text);border-radius:11px;padding:12px;outline:none}
+textarea{min-height:88px;resize:vertical}
+textarea:focus,select:focus{border-color:#80aef5;box-shadow:0 0 0 3px #80aef51c}
+.btnrow{display:flex;gap:9px;flex-wrap:wrap;margin-top:13px}
+.btn{border:1px solid transparent;border-radius:11px;padding:10px 14px;font-weight:750;font-size:13px;transition:.15s}
+.btn:disabled{opacity:.42;cursor:not-allowed}
+.btn.primary{background:linear-gradient(135deg,#b2d0ff,#7eacff);color:#081426;box-shadow:0 6px 18px #75a8ff26}
+.btn.secondary{background:#202f47;border-color:#344966;color:#e4edfb}
+.btn.ghost{background:transparent;border-color:#34445e;color:#b7c8e0}
+.btn.danger{background:#38232a;border-color:#68404a;color:#ffc1c1}
+.btn:not(:disabled):active{transform:translateY(1px)}
+.preview{background:#f6f8fc;border-radius:13px;min-height:230px;padding:12px;display:grid;place-items:center;overflow:hidden}
+.preview canvas,.preview img{display:block;max-width:100%;height:auto!important}
+.empty{color:#718096;text-align:center;font-size:13px;padding:25px}
+.preview.dark{background:#0a1220;border:1px solid #263650}
+.wave{width:100%;height:100px;display:block;border-radius:11px;background:#091221;border:1px solid #263650}
+.status{font-size:12px;color:var(--muted);min-height:19px;margin:10px 0 0}
+.status.good{color:var(--green)}.status.bad{color:var(--red)}.status.warn{color:var(--gold)}
+.pills{display:flex;flex-wrap:wrap;gap:6px;margin-top:11px}
+.pill{font-size:10px;color:#b8cbe7;border:1px solid #344a69;background:#17243a;padding:4px 8px;border-radius:99px}
+.stats{display:grid;grid-template-columns:repeat(3,1fr);gap:8px;margin-top:13px}
+.stat{background:#0b1423;border:1px solid #263650;border-radius:11px;padding:9px}
+.stat span{display:block;color:var(--muted);font-size:10px}.stat b{display:block;font-size:14px;margin-top:3px}
+.full{grid-column:1/-1}
+.meter{height:7px;border-radius:99px;background:#263650;overflow:hidden;margin-top:10px}
+.meter>i{display:block;width:0;height:100%;background:linear-gradient(90deg,#6f9fff,#62dfb2);transition:width .2s}
+.result{background:#091221;border:1px solid #2b3c57;border-radius:12px;padding:13px;min-height:52px;overflow-wrap:anywhere;font-size:13px;color:#dbe7f8}
+.result.muted{color:#71839f}
+details{border-top:1px solid #263650;margin-top:17px;padding-top:13px}
+summary{cursor:pointer;color:#bdcce0;font-size:13px;font-weight:700}
+details p,details li{font-size:12px;color:var(--muted)}
+.footer{text-align:center;color:#70829e;font-size:11px;margin-top:22px}
+.hidden{display:none!important}
+@media(max-width:760px){.shell{padding:18px 13px 38px}.workspace{grid-template-columns:1fr}.full{grid-column:auto}.topbar{margin-bottom:26px}.card{padding:15px}.hero p{font-size:14px}}
+@media(max-width:380px){.tabs{width:100%}.tab{flex:1;padding:9px 8px}.stats{grid-template-columns:1fr 1fr}}
+</style>
+</head>
+<body>
+<div class="shell">
+<header class="topbar">
+ <div class="brand"><span class="logo"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M3 10v4m4-8v12m4-16v20m4-15v10m4-7v4m3-6v8"/></svg></span>SoundQR</div>
+ <span class="version">Acoustic QR studio · 0.2</span>
+</header>
+<section class="hero">
+ <div class="kicker">Data through sound</div>
+ <h1>Make information<br><span style="color:#9fc2ff">travel as sound.</span></h1>
+ <p>Encode a message into an acoustic data packet, play it through a speaker, and recover it with another device's microphone.</p>
+</section>
+<div class="notice">
+ <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><circle cx="12" cy="12" r="9"/><path d="M12 8v5m0 3h.01"/></svg>
+ <div><b>Prototype note:</b> SoundQR transmits the QR's underlying text or URL, then regenerates the QR at the receiver. Version 0.2 uses audible BFSK tones for compatibility. It is an experimental data-transfer demo, not encryption or an authentication system.</div>
+</div>
+<nav class="tabs" aria-label="Application mode">
+ <button class="tab active" id="txTab">Transmit</button>
+ <button class="tab" id="rxTab">Receive</button>
+ <button class="tab" id="labTab">Protocol lab</button>
+</nav>
+
+<section id="transmitView" class="workspace">
+ <article class="card">
+  <div class="card-head"><h2>Message composer</h2><span class="step">01 / INPUT</span></div>
+  <label class="field-label" for="payload">Text or URL to send</label>
+  <textarea id="payload" maxlength="2000">https://example.com/soundqr</textarea>
+  <div class="btnrow">
+   <button class="btn primary" id="generateQR">Generate QR preview</button>
+   <button class="btn secondary" id="createPacket">Encode audio packet</button>
+  </div>
+  <p class="status" id="txStatus" aria-live="polite">Enter a message to get started.</p>
+  <div class="stats">
+   <div class="stat"><span>Characters</span><b id="charCount">27</b></div>
+   <div class="stat"><span>Packet size</span><b id="packetSize">—</b></div>
+   <div class="stat"><span>Duration</span><b id="duration">—</b></div>
+  </div>
+ </article>
+ <article class="card">
+  <div class="card-head"><h2>QR preview</h2><span class="step">02 / IMAGE</span></div>
+  <div class="preview" id="qrPreview"><div class="empty">Your generated QR code<br>will appear here.</div></div>
+  <div class="pills"><span class="pill">Standard QR</span><span class="pill">Error correction H</span><span class="pill">UTF-8 payload</span></div>
+ </article>
+ <article class="card">
+  <div class="card-head"><h2>Acoustic transmission</h2><span class="step">03 / AUDIO</span></div>
+  <canvas class="wave" id="wave" width="700" height="110"></canvas>
+  <div class="btnrow">
+   <button class="btn primary" id="playAudio" disabled>▶ Play sound packet</button>
+   <button class="btn secondary" id="downloadWav" disabled>↓ Download WAV</button>
+  </div>
+  <p class="status" id="playStatus" aria-live="polite">Create a packet before playing.</p>
+ </article>
+ <article class="card">
+  <div class="card-head"><h2>Quick transfer guide</h2><span class="step">HOW TO</span></div>
+  <ol style="padding-left:19px;margin:0;color:#aebdd2;font-size:13px">
+   <li>Open SoundQR on two devices.</li>
+   <li>Generate and encode the message on the transmitter.</li>
+   <li>On the receiver, start microphone recording.</li>
+   <li>Play the packet from the transmitter speaker.</li>
+   <li>Stop recording and inspect the decoded message.</li>
+  </ol>
+  <p class="status warn">Use moderate volume and keep devices reasonably close. Do not play loud tones near anyone's ears.</p>
+ </article>
+</section>
+
+<section id="receiveView" class="workspace hidden">
+ <article class="card">
+  <div class="card-head"><h2>Microphone receiver</h2><span class="step">01 / CAPTURE</span></div>
+  <p style="color:var(--muted);font-size:13px;margin-top:0">Allow microphone access, then play a SoundQR WAV or live transmission from another device.</p>
+  <div class="btnrow">
+   <button class="btn primary" id="startRecording">● Start recording</button>
+   <button class="btn danger" id="stopRecording" disabled>Stop & decode</button>
+  </div>
+  <div class="meter"><i id="recordMeter"></i></div>
+  <p class="status" id="rxStatus" aria-live="polite">Microphone is idle.</p>
+  <div class="btnrow">
+   <label class="btn secondary" for="audioFile" style="cursor:pointer">Choose audio file</label>
+   <input class="hidden" type="file" id="audioFile" accept="audio/*,.wav">
+  </div>
+  <p class="status">Tip: WAV files generally give the most predictable results. Browser microphone processing and room noise can affect decoding.</p>
+ </article>
+ <article class="card">
+  <div class="card-head"><h2>Recovered message</h2><span class="step">02 / DECODE</span></div>
+  <div class="result muted" id="decodedText">No message received yet.</div>
+  <div class="btnrow">
+   <button class="btn primary" id="rebuildQR" disabled>Rebuild QR code</button>
+   <button class="btn secondary" id="copyText" disabled>Copy message</button>
+  </div>
+  <p class="status" id="decodeStatus">A valid packet must pass its checksum before it is accepted.</p>
+ </article>
+ <article class="card full">
+  <div class="card-head"><h2>Reconstructed QR</h2><span class="step">03 / OUTPUT</span></div>
+  <div class="preview" id="receivedQR"><div class="empty">The recovered QR code<br>will appear here.</div></div>
+ </article>
+</section>
+
+<section id="labView" class="workspace hidden">
+ <article class="card">
+  <div class="card-head"><h2>Protocol configuration</h2><span class="step">SIGNAL</span></div>
+  <div class="stats" style="margin-top:0">
+   <div class="stat"><span>Modulation</span><b>BFSK</b></div>
+   <div class="stat"><span>Bit 0</span><b>1,200 Hz</b></div>
+   <div class="stat"><span>Bit 1</span><b>2,200 Hz</b></div>
+   <div class="stat"><span>Symbol time</span><b>100 ms</b></div>
+   <div class="stat"><span>Raw rate</span><b>10 bit/s</b></div>
+   <div class="stat"><span>Integrity</span><b>CRC-32</b></div>
+  </div>
+  <p class="status">A packet contains a synchronization preamble, a length field, UTF-8 payload bytes, and a CRC-32 checksum.</p>
+ </article>
+ <article class="card">
+  <div class="card-head"><h2>Digital self-test</h2><span class="step">VALIDATION</span></div>
+  <p style="color:var(--muted);font-size:13px">Encode a sample packet into PCM audio, decode the generated waveform in memory, and verify the checksum and payload. This isolates protocol correctness from microphone/speaker conditions.</p>
+  <button class="btn primary" id="selfTest">Run encode/decode test</button>
+  <p class="status" id="testStatus" aria-live="polite">Not tested yet.</p>
+ </article>
+ <article class="card full">
+  <div class="card-head"><h2>About the acoustic format</h2><span class="step">NOTES</span></div>
+  <details open><summary>Why send text instead of every QR pixel?</summary><p>A QR code is a visual representation of its payload. Sending the original text or URL requires far fewer bits than sending a bitmap. The receiver uses the same payload to regenerate a standards-compatible QR code.</p></details>
+  <details><summary>Why audible frequencies first?</summary><p>Ordinary phones are designed for audible audio. Near-ultrasonic and ultrasonic output/input varies greatly between devices and can be removed by audio processing. We should measure device response before attempting higher-frequency modes.</p></details>
+  <details><summary>What does CRC-32 do?</summary><p>It detects many accidental transmission errors. It does not encrypt the message, authenticate the sender, or prevent intentional tampering.</p></details>
+ </article>
+</section>
+<footer class="footer">SoundQR · Browser-based acoustic data experiment · No server-side processing</footer>
+</div>
+
+<script src="https://cdnjs.cloudflare.com/ajax/libs/qrcodejs/1.0.0/qrcode.min.js"></script>
+<script>
+(()=> {
+'use strict';
+const $=id=>document.getElementById(id);
+const CFG={f0:1200,f1:2200,symbol:.10,sampleRate:48000,lead:.65,tail:.30};
+const MAGIC=[0x53,0x51,0x52,0x32]; // SQR2
+const enc=new TextEncoder(),dec=new TextDecoder();
+let packetBlob=null,packetSamples=null,receivedText='',mediaRecorder=null,mediaStream=null,recordChunks=[],activeAudio=null;
+
+function setStatus(id,msg,type=''){const e=$(id);e.textContent=msg;e.className='status'+(type?' '+type:'');}
+function crc32(bytes){let c=0xffffffff;for(const b of bytes){c^=b;for(let j=0;j<8;j++)c=(c>>>1)^((c&1)?0xedb88320:0);}return(c^0xffffffff)>>>0;}
+function makeFrame(text){
+ const payload=enc.encode(text);if(!payload.length||payload.length>2000)throw Error('Message must contain between 1 and 2,000 UTF-8 bytes.');
+ const head=[...MAGIC,(payload.length>>>8)&255,payload.length&255,...payload],sum=crc32(head);
+ return Uint8Array.from([...head,(sum>>>24)&255,(sum>>>16)&255,(sum>>>8)&255,sum&255]);
+}
+function toBits(bytes){const bits=[];for(const b of bytes)for(let i=7;i>=0;i--)bits.push((b>>>i)&1);return bits;}
+function fromBits(bits){const a=[];for(let i=0;i+7<bits.length;i+=8){let b=0;for(let j=0;j<8;j++)b=(b<<1)|bits[i+j];a.push(b);}return Uint8Array.from(a);}
+function synthesize(frame){
+ const bits=toBits(frame),sr=CFG.sampleRate,sym=Math.round(CFG.symbol*sr);
+ const samples=new Float32Array(Math.ceil((CFG.lead+bits.length*CFG.symbol+CFG.tail)*sr));
+ let phase=0;
+ for(let n=0;n<bits.length;n++){
+  const freq=bits[n]?CFG.f1:CFG.f0,start=Math.round(CFG.lead*sr)+n*sym;
+  const ramp=Math.round(.012*sr);
+  for(let j=0;j<sym;j++){
+   const env=Math.min(1,j/ramp,(sym-j-1)/ramp);
+   samples[start+j]=.68*Math.max(0,env)*Math.sin(phase);
+   phase+=2*Math.PI*freq/sr;if(phase>2*Math.PI)phase-=2*Math.PI;
+  }
+ }
+ return samples;
+}
+function makeWav(samples,sr=CFG.sampleRate){
+ const ab=new ArrayBuffer(44+samples.length*2),v=new DataView(ab);
+ const str=(o,s)=>{for(let i=0;i<s.length;i++)v.setUint8(o+i,s.charCodeAt(i));};
+ str(0,'RIFF');v.setUint32(4,36+samples.length*2,true);str(8,'WAVE');str(12,'fmt ');
+ v.setUint32(16,16,true);v.setUint16(20,1,true);v.setUint16(22,1,true);v.setUint32(24,sr,true);
+ v.setUint32(28,sr*2,true);v.setUint16(32,2,true);v.setUint16(34,16,true);str(36,'data');v.setUint32(40,samples.length*2,true);
+ let o=44;for(const x of samples){const q=Math.max(-1,Math.min(1,x));v.setInt16(o,q<0?q*32768:q*32767,true);o+=2;}
+ return new Blob([ab],{type:'audio/wav'});
+}
+function generateQR(text,target){
+ if(!window.QRCode)throw Error('QR library did not load. Check internet access and reload.');
+ target.innerHTML='';new QRCode(target,{text,width:280,height:280,correctLevel:QRCode.CorrectLevel.H});
+}
+function drawWave(){
+ const c=$('wave'),ctx=c.getContext('2d');ctx.clearRect(0,0,c.width,c.height);
+ ctx.strokeStyle='#293b56';ctx.beginPath();ctx.moveTo(0,55);ctx.lineTo(c.width,55);ctx.stroke();
+ ctx.strokeStyle='#8fb9ff';ctx.lineWidth=1.5;ctx.beginPath();
+ if(!packetSamples){ctx.moveTo(0,55);ctx.lineTo(c.width,55);}
+ else{const step=Math.max(1,Math.floor(packetSamples.length/c.width));for(let x=0;x<c.width;x++){const y=55-packetSamples[Math.min(packetSamples.length-1,x*step)]*43;if(x===0)ctx.moveTo(x,y);else ctx.lineTo(x,y);}}
+ ctx.stroke();
+}
+function createPacket(){
+ const text=$('payload').value;if(!text.trim())throw Error('Enter a message first.');
+ const frame=makeFrame(text);packetSamples=synthesize(frame);packetBlob=makeWav(packetSamples);
+ const seconds=(packetSamples.length/CFG.sampleRate).toFixed(1);
+ $('packetSize').textContent=frame.length+' B';$('duration').textContent=seconds+' s';
+ $('playAudio').disabled=false;$('downloadWav').disabled=false;drawWave();
+ setStatus('txStatus',`Audio packet created · ${frame.length} bytes · ${seconds}s · CRC-32 attached.`,'good');
+ setStatus('playStatus','Ready to play or export.','good');
+}
+function goertzel(a,start,end,f,sr){
+ const n=end-start;if(n<16)return 0;const k=Math.round(n*f/sr),w=2*Math.PI*k/n,co=2*Math.cos(w);
+ let q0=0,q1=0,q2=0;for(let i=start;i<end;i++){q0=co*q1-q2+a[i];q2=q1;q1=q0;}
+ return q1*q1+q2*q2-co*q1*q2;
+}
+function decodeSamples(samples,sr){
+ const sym=Math.round(CFG.symbol*sr),hop=Math.max(32,Math.floor(sr*.01)),win=Math.floor(sr*.025);
+ let noise=0,nc=0,onset=-1;
+ // Detect first transmitted tone after the deliberate leading silence.
+ for(let i=0;i<Math.min(samples.length,sr*2);i+=hop){
+  let e=0;for(let j=i;j<Math.min(i+win,samples.length);j++)e+=samples[j]*samples[j];e/=win;
+  if(i<sr*.45){noise+=e;nc++;}
+  else if(e>Math.max(.000012,(noise/Math.max(1,nc))*5)){onset=i;break;}
+ }
+ if(onset<0)throw Error('No packet audio detected. Check volume and recording.');
+ // Move back slightly to the start of the first symbol; onset threshold may occur inside its ramp.
+ const start=Math.max(0,onset-Math.floor(.012*sr));
+ const bitCount=Math.floor((samples.length-start)/sym),bits=[];
+ for(let i=0;i<bitCount;i++){
+  const a=start+i*sym+Math.floor(sym*.20),b=start+(i+1)*sym-Math.floor(sym*.20);
+  bits.push(goertzel(samples,a,b,CFG.f1,sr)>goertzel(samples,a,b,CFG.f0,sr)?1:0);
+ }
+ const bytes=fromBits(bits);let p=-1;
+ for(let i=0;i<=bytes.length-10;i++){if(MAGIC.every((v,j)=>bytes[i+j]===v)){p=i;break;}}
+ if(p<0)throw Error('Packet sync not found. Try recording from before playback starts.');
+ const len=(bytes[p+4]<<8)|bytes[p+5],end=p+6+len+4;
+ if(len<1||len>2000||end>bytes.length)throw Error('Packet is incomplete. Record the entire transmission.');
+ const frame=bytes.slice(p,end),got=((frame[end-p-4]<<24)|(frame[end-p-3]<<16)|(frame[end-p-2]<<8)|frame[end-p-1])>>>0;
+ const want=crc32(frame.slice(0,-4));if(got!==want)throw Error('Checksum mismatch. Audio was distorted or packet timing drifted.');
+ return dec.decode(frame.slice(6,6+len));
+}
+function acceptDecoded(text){
+ receivedText=text;$('decodedText').textContent=text;$('decodedText').classList.remove('muted');
+ $('rebuildQR').disabled=false;$('copyText').disabled=false;
+ setStatus('decodeStatus','Packet checksum verified. Message recovered successfully.','good');
+}
+async function playPacket(){
+ if(!packetBlob)createPacket();
+ try{if(activeAudio){activeAudio.pause();activeAudio=null;}
+ const url=URL.createObjectURL(packetBlob),audio=new Audio(url);activeAudio=audio;
+ audio.onended=()=>{URL.revokeObjectURL(url);activeAudio=null;setStatus('playStatus','Transmission finished.','good');};
+ await audio.play();setStatus('playStatus','Playing. Keep the receiver recording until playback finishes.','good');
+ }catch(e){setStatus('playStatus','Playback could not start: '+e.message,'bad');}
+}
+async function startRecording(){
+ if(!navigator.mediaDevices?.getUserMedia){setStatus('rxStatus','Microphone requires HTTPS and a supported browser.','bad');return;}
+ try{
+  mediaStream=await navigator.mediaDevices.getUserMedia({audio:{echoCancellation:false,noiseSuppression:false,autoGainControl:false},video:false});
+  recordChunks=[];const mime=['audio/webm;codecs=opus','audio/webm','audio/ogg;codecs=opus'].find(t=>MediaRecorder.isTypeSupported(t));
+  mediaRecorder=new MediaRecorder(mediaStream,mime?{mimeType:mime}:{});
+  mediaRecorder.ondataavailable=e=>{if(e.data.size)recordChunks.push(e.data);};
+  mediaRecorder.onstop=async()=>{try{const blob=new Blob(recordChunks,{type:mediaRecorder.mimeType});await decodeBlob(blob);}finally{mediaStream?.getTracks().forEach(t=>t.stop());mediaStream=null;}};
+  mediaRecorder.start();$('startRecording').disabled=true;$('stopRecording').disabled=false;
+  setStatus('rxStatus','Recording… play the packet from the other device now.','good');
+ }catch(e){setStatus('rxStatus','Could not access microphone: '+e.message,'bad');}
+}
+function stopRecording(){if(mediaRecorder&&mediaRecorder.state!=='inactive'){mediaRecorder.stop();$('stopRecording').disabled=true;$('startRecording').disabled=false;setStatus('rxStatus','Processing recording…');}}
+async function decodeBlob(blob){
+ try{const ctx=new(window.AudioContext||window.webkitAudioContext)();const buf=await ctx.decodeAudioData(await blob.arrayBuffer());
+  const samples=buf.getChannelData(0);const text=decodeSamples(samples,buf.sampleRate);acceptDecoded(text);setStatus('rxStatus','Recording decoded successfully.','good');await ctx.close();
+ }catch(e){setStatus('rxStatus',e.message,'bad');}finally{$('recordMeter').style.width='0%';}
+}
+async function decodeFile(file){if(!file)return;setStatus('rxStatus','Reading audio file…');await decodeBlob(file);}
+function switchTab(name){
+ for(const [key,view,tab] of [['tx','transmitView','txTab'],['rx','receiveView','rxTab'],['lab','labView','labTab']]){
+  $(view).classList.toggle('hidden',key!==name);$(tab).classList.toggle('active',key===name);
+ }
+}
+$('txTab').onclick=()=>switchTab('tx');$('rxTab').onclick=()=>switchTab('rx');$('labTab').onclick=()=>switchTab('lab');
+$('payload').addEventListener('input',()=>{$('charCount').textContent=enc.encode($('payload').value).length;$('packetSize').textContent='—';$('duration').textContent='—';packetBlob=null;packetSamples=null;$('playAudio').disabled=true;$('downloadWav').disabled=true;drawWave();});
+$('generateQR').onclick=()=>{try{generateQR($('payload').value,$('qrPreview'));setStatus('txStatus','QR preview generated.','good');}catch(e){setStatus('txStatus',e.message,'bad');}};
+$('createPacket').onclick=()=>{try{createPacket();}catch(e){setStatus('txStatus',e.message,'bad');}};
+$('playAudio').onclick=playPacket;
+$('downloadWav').onclick=()=>{try{if(!packetBlob)createPacket();const u=URL.createObjectURL(packetBlob),a=document.createElement('a');a.href=u;a.download='soundqr-packet.wav';a.click();setTimeout(()=>URL.revokeObjectURL(u),3000);}catch(e){setStatus('txStatus',e.message,'bad');}};
+$('startRecording').onclick=startRecording;$('stopRecording').onclick=stopRecording;
+$('audioFile').onchange=e=>decodeFile(e.target.files[0]);
+$('rebuildQR').onclick=()=>{try{generateQR(receivedText,$('receivedQR'));setStatus('decodeStatus','QR reconstructed from the recovered message.','good');}catch(e){setStatus('decodeStatus',e.message,'bad');}};
+$('copyText').onclick=async()=>{try{await navigator.clipboard.writeText(receivedText);setStatus('decodeStatus','Message copied to clipboard.','good');}catch(e){setStatus('decodeStatus','Clipboard permission unavailable.','bad');}};
+$('selfTest').onclick=()=>{
+ try{const sample='SoundQR self-test: '+$('payload').value;const frame=makeFrame(sample),wave=synthesize(frame),out=decodeSamples(wave,CFG.sampleRate);
+  setStatus('testStatus',out===sample?'PASS — modulation, framing and CRC-32 verified.':'FAIL — recovered payload differs. ',out===sample?'good':'bad');
+ }catch(e){setStatus('testStatus','FAIL — '+e.message,'bad');}
+};
+window.addEventListener('pagehide',()=>{if(mediaRecorder&&mediaRecorder.state!=='inactive')mediaRecorder.stop();mediaStream?.getTracks().forEach(t=>t.stop());});
+$('charCount').textContent=enc.encode($('payload').value).length;
+try{generateQR($('payload').value,$('qrPreview'));}catch(e){setStatus('txStatus','QR library will load when internet is available.','warn');}
+drawWave();
+})();
+</script>
+</body>
+</html>
